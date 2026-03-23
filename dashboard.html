@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — Pedidos de Compra</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #f0f2f5;
+      color: #1a1a2e;
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .container { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 1.5rem; }
+
+    header {
+      background: #1a1a2e;
+      color: #fff;
+      border-radius: 12px;
+      padding: 1.5rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header h1 { font-size: 1.3rem; font-weight: 600; }
+    header a {
+      color: #a5b4fc;
+      font-size: 0.85rem;
+      text-decoration: none;
+    }
+    header a:hover { color: #fff; }
+
+    /* Filters */
+    .filters {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .filter-btn {
+      padding: 0.4rem 1rem;
+      border-radius: 20px;
+      border: 1px solid #d1d5db;
+      background: #fff;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .filter-btn.active { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+
+    /* Cards */
+    .cards { display: flex; flex-direction: column; gap: 1rem; }
+
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 2px 12px rgba(0,0,0,.06);
+      border-left: 4px solid #d1d5db;
+      cursor: pointer;
+      transition: box-shadow .15s;
+    }
+    .card:hover { box-shadow: 0 4px 20px rgba(0,0,0,.1); }
+    .card.SUBMETIDO  { border-left-color: #3b82f6; }
+    .card.EM_REVISAO { border-left-color: #f59e0b; }
+    .card.APROVADO   { border-left-color: #10b981; }
+    .card.REJEITADO  { border-left-color: #ef4444; }
+
+    .card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+    .card-id { font-size: 0.75rem; color: #888; font-family: monospace; }
+    .card-title { font-weight: 600; font-size: 0.95rem; margin: 0.3rem 0; }
+    .card-meta { font-size: 0.8rem; color: #666; }
+
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.7rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge.SUBMETIDO  { background: #dbeafe; color: #1d4ed8; }
+    .badge.EM_REVISAO { background: #fef3c7; color: #b45309; }
+    .badge.APROVADO   { background: #d1fae5; color: #065f46; }
+    .badge.REJEITADO  { background: #fee2e2; color: #991b1b; }
+
+    /* Modal */
+    .overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,.45);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+    }
+    .overlay.open { display: flex; }
+
+    .modal {
+      background: #fff;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 580px;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+
+    .modal-header { display: flex; justify-content: space-between; align-items: center; }
+    .modal-header h2 { font-size: 1.1rem; }
+    .modal-close { background: none; border: none; font-size: 1.4rem; cursor: pointer; color: #888; }
+
+    .detail-row { display: flex; flex-direction: column; gap: 3px; }
+    .detail-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: .08em; color: #888; font-weight: 600; }
+    .detail-value { font-size: 0.9rem; color: #1a1a2e; }
+
+    .historico { display: flex; flex-direction: column; gap: 0.5rem; }
+    .hist-item { display: flex; gap: 0.7rem; align-items: flex-start; font-size: 0.82rem; color: #555; }
+    .hist-dot { width: 8px; height: 8px; border-radius: 50%; background: #4f46e5; margin-top: 4px; flex-shrink: 0; }
+
+    .actions-row { display: flex; gap: 0.7rem; flex-wrap: wrap; border-top: 1px solid #eee; padding-top: 1rem; }
+
+    .btn {
+      padding: 0.55rem 1.3rem;
+      border-radius: 8px;
+      border: none;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity .15s;
+    }
+    .btn:disabled { opacity: .4; cursor: not-allowed; }
+    .btn-primary   { background: #4f46e5; color: #fff; }
+    .btn-success   { background: #10b981; color: #fff; }
+    .btn-danger    { background: #ef4444; color: #fff; }
+    .btn-secondary { background: #f3f4f6; color: #333; border: 1px solid #d1d5db; }
+
+    textarea.nota {
+      width: 100%;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      padding: 0.6rem 0.85rem;
+      font-size: 0.88rem;
+      font-family: inherit;
+      resize: vertical;
+      min-height: 70px;
+    }
+
+    .empty { text-align: center; color: #888; padding: 3rem; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Dashboard — Pedidos de Compra</h1>
+    <a href="/formulario.html">+ Novo pedido</a>
+  </header>
+
+  <div class="filters" id="filters">
+    <button class="filter-btn active" data-estado="">Todos</button>
+    <button class="filter-btn" data-estado="SUBMETIDO">Submetidos</button>
+    <button class="filter-btn" data-estado="EM_REVISAO">Em Revisão</button>
+    <button class="filter-btn" data-estado="APROVADO">Aprovados</button>
+    <button class="filter-btn" data-estado="REJEITADO">Rejeitados</button>
+  </div>
+
+  <div class="cards" id="cards">
+    <div class="empty">A carregar…</div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="overlay" id="overlay">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <h2>Detalhe do pedido</h2>
+      <button class="modal-close" id="closeModal">&times;</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+  let allPedidos = [];
+  let filtroAtivo = '';
+
+  /* ── Fetch ── */
+  async function loadPedidos() {
+    const res = await fetch('/api/pedidos');
+    allPedidos = await res.json();
+    render();
+  }
+
+  /* ── Render cards ── */
+  function render() {
+    const lista = filtroAtivo
+      ? allPedidos.filter(p => p.estado === filtroAtivo)
+      : allPedidos;
+
+    const container = document.getElementById('cards');
+
+    if (lista.length === 0) {
+      container.innerHTML = '<div class="empty">Nenhum pedido encontrado.</div>';
+      return;
+    }
+
+    container.innerHTML = lista.slice().reverse().map(p => {
+      const desc = p.dados.descTecnica || '(sem descrição)';
+      const tipo = p.dados.tipCompra || '—';
+      const data = new Date(p.criadoEm).toLocaleDateString('pt-PT');
+      return `
+        <div class="card ${p.estado}" data-id="${p.id}">
+          <div class="card-header">
+            <div>
+              <div class="card-id">#${p.id}</div>
+              <div class="card-title">${esc(desc.slice(0, 80))}${desc.length > 80 ? '…' : ''}</div>
+              <div class="card-meta">${esc(tipo)} · ${data}</div>
+            </div>
+            <span class="badge ${p.estado}">${labelEstado(p.estado)}</span>
+          </div>
+        </div>`;
+    }).join('');
+
+    document.querySelectorAll('.card').forEach(card => {
+      card.addEventListener('click', () => openModal(card.dataset.id));
+    });
+  }
+
+  /* ── Filters ── */
+  document.getElementById('filters').addEventListener('click', e => {
+    const btn = e.target.closest('.filter-btn');
+    if (!btn) return;
+    filtroAtivo = btn.dataset.estado;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    render();
+  });
+
+  /* ── Modal ── */
+  function openModal(id) {
+    const p = allPedidos.find(x => x.id === id);
+    if (!p) return;
+
+    const allowed = { SUBMETIDO: ['EM_REVISAO'], EM_REVISAO: ['APROVADO', 'REJEITADO'] };
+    const transitions = allowed[p.estado] || [];
+
+    const campos = Object.entries(p.dados)
+      .filter(([, v]) => v)
+      .map(([k, v]) => `
+        <div class="detail-row">
+          <span class="detail-label">${esc(k)}</span>
+          <span class="detail-value">${esc(String(v))}</span>
+        </div>`).join('');
+
+    const hist = p.historico.map(h => `
+      <div class="hist-item">
+        <div class="hist-dot"></div>
+        <div><strong>${labelEstado(h.estado)}</strong> — ${new Date(h.em).toLocaleString('pt-PT')}${h.nota ? `<br><em>${esc(h.nota)}</em>` : ''}</div>
+      </div>`).join('');
+
+    const btnMap = {
+      EM_REVISAO: `<button class="btn btn-primary"  data-trans="EM_REVISAO">Iniciar revisão</button>`,
+      APROVADO:   `<button class="btn btn-success"  data-trans="APROVADO">Aprovar</button>`,
+      REJEITADO:  `<button class="btn btn-danger"   data-trans="REJEITADO">Rejeitar</button>`,
+    };
+    const btns = transitions.map(t => btnMap[t] || '').join('');
+
+    document.getElementById('modalBody').innerHTML = `
+      <span class="badge ${p.estado}">${labelEstado(p.estado)}</span>
+      <div style="display:flex;flex-direction:column;gap:.8rem;">${campos}</div>
+      <div>
+        <div class="detail-label" style="margin-bottom:.5rem;">Histórico</div>
+        <div class="historico">${hist}</div>
+      </div>
+      ${transitions.length ? `
+        <div>
+          <div class="detail-label" style="margin-bottom:.5rem;">Nota (opcional)</div>
+          <textarea class="nota" id="notaTransicao" placeholder="Adicione uma nota…"></textarea>
+        </div>
+        <div class="actions-row">
+          ${btns}
+          <button class="btn btn-secondary" id="closeModalBtn">Fechar</button>
+        </div>` : `
+        <div class="actions-row">
+          <button class="btn btn-secondary" id="closeModalBtn">Fechar</button>
+        </div>`}
+    `;
+
+    document.getElementById('overlay').classList.add('open');
+
+    document.getElementById('closeModalBtn')?.addEventListener('click', closeModal);
+
+    document.querySelectorAll('[data-trans]').forEach(btn => {
+      btn.addEventListener('click', () => transition(id, btn.dataset.trans));
+    });
+  }
+
+  async function transition(id, novoEstado) {
+    const nota = document.getElementById('notaTransicao')?.value || '';
+    const res = await fetch(`/api/pedidos/${id}/estado`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ novoEstado, nota }),
+    });
+    if (!res.ok) {
+      const err = await res.json();
+      alert(err.erro);
+      return;
+    }
+    closeModal();
+    await loadPedidos();
+  }
+
+  function closeModal() {
+    document.getElementById('overlay').classList.remove('open');
+  }
+
+  document.getElementById('closeModal').addEventListener('click', closeModal);
+  document.getElementById('overlay').addEventListener('click', e => {
+    if (e.target === document.getElementById('overlay')) closeModal();
+  });
+
+  /* ── Utils ── */
+  function esc(str) {
+    return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function labelEstado(e) {
+    return { RASCUNHO:'Rascunho', SUBMETIDO:'Submetido', EM_REVISAO:'Em Revisão', APROVADO:'Aprovado', REJEITADO:'Rejeitado' }[e] || e;
+  }
+
+  /* ── Init ── */
+  loadPedidos();
+  setInterval(loadPedidos, 15000); // auto-refresh every 15s
+</script>
+</body>
+</html>

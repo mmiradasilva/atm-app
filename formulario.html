@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Formulário de Compra</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #f0f2f5;
+      color: #1a1a2e;
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: #1a1a2e;
+      color: #fff;
+      border-radius: 12px 12px 0 0;
+      padding: 1.8rem 2rem;
+    }
+
+    header h1 { font-size: 1.4rem; font-weight: 600; letter-spacing: 0.02em; }
+    header p  { font-size: 0.85rem; opacity: 0.65; margin-top: 4px; }
+
+    form {
+      background: #fff;
+      border-radius: 0 0 12px 12px;
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      box-shadow: 0 4px 24px rgba(0,0,0,.08);
+    }
+
+    .section-title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #888;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid #eee;
+      margin-top: 0.5rem;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 6px; }
+
+    label {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: #333;
+    }
+
+    label .required { color: #e53e3e; margin-left: 2px; }
+    label .hint     { font-weight: 400; font-size: 0.78rem; color: #888; margin-left: 6px; }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    select,
+    textarea {
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      padding: 0.6rem 0.85rem;
+      font-size: 0.9rem;
+      font-family: inherit;
+      color: #1a1a2e;
+      transition: border-color .15s, box-shadow .15s;
+      background: #fafafa;
+      width: 100%;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #4f46e5;
+      box-shadow: 0 0 0 3px rgba(79,70,229,.12);
+      background: #fff;
+    }
+
+    textarea { resize: vertical; min-height: 90px; }
+
+    /* Toggle */
+    .toggle-group {
+      display: flex;
+      gap: 0;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      overflow: hidden;
+      width: fit-content;
+    }
+
+    .toggle-group input[type="radio"] { display: none; }
+
+    .toggle-group label {
+      padding: 0.55rem 1.4rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      background: #fafafa;
+      color: #555;
+      transition: background .15s, color .15s;
+      border: none;
+    }
+
+    .toggle-group label:not(:last-child) { border-right: 1px solid #d1d5db; }
+
+    .toggle-group input[type="radio"]:checked + label {
+      background: #4f46e5;
+      color: #fff;
+    }
+
+    /* Alert banner */
+    .alert {
+      display: none;
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      border-radius: 8px;
+      padding: 0.6rem 0.9rem;
+      font-size: 0.8rem;
+      color: #92400e;
+    }
+
+    .alert.info  { background: #eff6ff; border-color: #3b82f6; color: #1e40af; }
+    .alert.error { background: #fef2f2; border-color: #ef4444; color: #991b1b; }
+
+    /* File upload */
+    .file-upload {
+      border: 2px dashed #d1d5db;
+      border-radius: 8px;
+      padding: 1.2rem;
+      text-align: center;
+      cursor: pointer;
+      background: #fafafa;
+      transition: border-color .15s;
+      font-size: 0.85rem;
+      color: #6b7280;
+    }
+    .file-upload:hover { border-color: #4f46e5; color: #4f46e5; }
+    .file-upload input { display: none; }
+
+    /* Checkbox */
+    .checkbox-row {
+      display: flex;
+      gap: 0.75rem;
+      align-items: flex-start;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: #4f46e5;
+      flex-shrink: 0;
+    }
+
+    .checkbox-row label { font-size: 0.85rem; color: #444; font-weight: 400; }
+
+    /* Hidden conditional */
+    .conditional { display: none; flex-direction: column; gap: 6px; }
+    .conditional.visible { display: flex; }
+
+    /* Submit */
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 1rem;
+      padding-top: 0.5rem;
+      border-top: 1px solid #eee;
+    }
+
+    button[type="submit"] {
+      background: #4f46e5;
+      color: #fff;
+      border: none;
+      padding: 0.7rem 2rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .15s;
+    }
+    button[type="submit"]:hover { background: #4338ca; }
+
+    button[type="reset"] {
+      background: transparent;
+      border: 1px solid #d1d5db;
+      color: #555;
+      padding: 0.7rem 1.5rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    button[type="reset"]:hover { background: #f3f4f6; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Formulário de Pedido de Compra</h1>
+    <p>Campos com <strong>*</strong> são obrigatórios</p>
+  </header>
+
+  <form id="purchaseForm" novalidate>
+
+    <!-- ── SECÇÃO 1: Classificação ── -->
+    <div class="section-title">Classificação do pedido</div>
+
+    <!-- Tipo de compra -->
+    <div class="field">
+      <label for="tipCompra">Tipo de compra <span class="required">*</span></label>
+      <select id="tipCompra" name="tipCompra" required>
+        <option value="" disabled selected>Selecione…</option>
+        <option value="contrato">Contrato</option>
+        <option value="obra_paragem">Obra ou Paragem</option>
+        <option value="lead_comercial">Lead comercial</option>
+      </select>
+    </div>
+
+    <!-- Natureza -->
+    <div class="field">
+      <label>Natureza <span class="required">*</span><span class="hint">determina campos seguintes</span></label>
+      <div class="toggle-group">
+        <input type="radio" name="natureza" id="nat_material" value="material" required />
+        <label for="nat_material">Material</label>
+        <input type="radio" name="natureza" id="nat_servico" value="servico" />
+        <label for="nat_servico">Serviço</label>
+      </div>
+    </div>
+
+    <!-- ── SECÇÃO 2: Descrição técnica ── -->
+    <div class="section-title">Descrição técnica</div>
+
+    <!-- Descrição técnica -->
+    <div class="field">
+      <label for="descTecnica">Descrição técnica <span class="required">*</span></label>
+      <div id="descHint" class="alert info">Materiais: especificação, quantidade, unidade e referência. Serviços: scope, local e duração.</div>
+      <textarea id="descTecnica" name="descTecnica" placeholder="Descreva o pedido…" required></textarea>
+    </div>
+
+    <!-- Referência técnica / fabricante -->
+    <div class="field">
+      <label for="refFabricante">Referência técnica / fabricante</label>
+      <div id="refAlert" class="alert" style="display:flex;">⚠ Ausência de referência pode gerar propostas incomparáveis.</div>
+      <input type="text" id="refFabricante" name="refFabricante" placeholder="Ex: REF-1234 / Fabricante XYZ" />
+    </div>
+
+    <!-- Certificações -->
+    <div class="field">
+      <label for="certificacoes">Certificações e requisitos técnicos</label>
+      <textarea id="certificacoes" name="certificacoes" placeholder="Normas, certificações ou requisitos específicos…"></textarea>
+    </div>
+
+    <!-- Admite alternativas (apenas Materiais) -->
+    <div class="field" id="fieldAlternativas" style="display:none;">
+      <label>Admite alternativas? <span class="required">*</span></label>
+      <div class="toggle-group">
+        <input type="radio" name="alternativas" id="alt_sim" value="sim" />
+        <label for="alt_sim">Sim</label>
+        <input type="radio" name="alternativas" id="alt_nao" value="nao" />
+        <label for="alt_nao">Não</label>
+        <input type="radio" name="alternativas" id="alt_ns" value="nao_sabe" />
+        <label for="alt_ns">Não sei</label>
+      </div>
+      <!-- Justificação se Não -->
+      <div class="conditional" id="justAlt">
+        <label for="justAltText">Justificação (obrigatória) <span class="required">*</span><span class="hint">ex: compatibilidade de spare part</span></label>
+        <textarea id="justAltText" name="justAltText" placeholder="Justifique a impossibilidade de alternativas…"></textarea>
+      </div>
+      <!-- Info se Não sei -->
+      <div class="conditional" id="infoAlt">
+        <div class="alert info">O sistema irá sugerir alternativas técnicas equivalentes com links.</div>
+      </div>
+    </div>
+
+    <!-- ── SECÇÃO 3: Logística ── -->
+    <div class="section-title">Logística e prazos</div>
+
+    <!-- Data de necessidade -->
+    <div class="field">
+      <label for="dataNecessidade">Data de necessidade <span class="required">*</span></label>
+      <input type="date" id="dataNecessidade" name="dataNecessidade" required />
+      <div class="alert" id="alertPrazo">⚠ O prazo indicado pode ser incompatível com o processo de sourcing.</div>
+    </div>
+
+    <!-- Local de entrega (condicional: Obra ou Contrato) -->
+    <div class="field conditional" id="fieldLocal">
+      <label for="localEntrega">Local de entrega / execução <span class="required">*</span></label>
+      <input type="text" id="localEntrega" name="localEntrega" placeholder="Morada ou identificação do local…" />
+    </div>
+
+    <!-- ── SECÇÃO 4: Adjudicação ── -->
+    <div class="section-title">Adjudicação e urgência</div>
+
+    <!-- Critério de adjudicação -->
+    <div class="field">
+      <label for="criterio">Critério de adjudicação <span class="required">*</span></label>
+      <select id="criterio" name="criterio" required>
+        <option value="" disabled selected>Selecione…</option>
+        <option value="preco">Preço</option>
+        <option value="qp">Melhor relação Q/P</option>
+        <option value="prazo">Prazo</option>
+        <option value="tecnico">Técnico</option>
+      </select>
+    </div>
+
+    <!-- Nível de urgência -->
+    <div class="field">
+      <label for="urgencia">Nível de urgência <span class="required">*</span></label>
+      <select id="urgencia" name="urgencia" required>
+        <option value="" disabled selected>Selecione…</option>
+        <option value="normal">Normal</option>
+        <option value="urgente">Urgente</option>
+      </select>
+      <div class="conditional" id="justUrgencia">
+        <label for="justUrgenciaText">Justificação da urgência <span class="required">*</span></label>
+        <textarea id="justUrgenciaText" name="justUrgenciaText" placeholder="Descreva o motivo da urgência…"></textarea>
+      </div>
+    </div>
+
+    <!-- ── SECÇÃO 5: Valor e fornecedores ── -->
+    <div class="section-title">Valor e fornecedores</div>
+
+    <!-- Estimativa de valor -->
+    <div class="field">
+      <label for="estimativa">Estimativa de valor <span class="hint">facultativo — pode ser preenchido até estado FECHADO</span></label>
+      <input type="number" id="estimativa" name="estimativa" placeholder="0,00" min="0" step="0.01" />
+    </div>
+
+    <!-- Fornecedor preferencial -->
+    <div class="field">
+      <label for="fornecedor">Fornecedor preferencial</label>
+      <input type="text" id="fornecedor" name="fornecedor" placeholder="Nome ou pesquisa de fornecedor…" />
+    </div>
+
+    <!-- Responsável técnico -->
+    <div class="field">
+      <label for="responsavel">Responsável técnico</label>
+      <div style="display:flex; gap:.6rem; align-items:center;">
+        <input type="text" id="responsavel" name="responsavel" placeholder="Nome do responsável técnico…" style="flex:1;" />
+        <button type="button" id="btnSouEu" style="white-space:nowrap; padding:.6rem 1rem; border:1px solid #d1d5db; border-radius:8px; background:#f9fafb; font-size:.85rem; cursor:pointer;">Sou eu</button>
+      </div>
+    </div>
+
+    <!-- ── SECÇÃO 6: Ficheiros ── -->
+    <div class="section-title">Ficheiros de suporte</div>
+
+    <div class="field">
+      <label>Ficheiros de suporte <span class="hint">&gt;10 MB → SharePoint automático</span></label>
+      <label class="file-upload" for="ficheiros">
+        <input type="file" id="ficheiros" name="ficheiros" multiple />
+        &#128206; Clique para selecionar ou arraste ficheiros aqui
+      </label>
+      <div id="fileList" style="font-size:.8rem; color:#555; margin-top:4px;"></div>
+    </div>
+
+    <!-- ── SECÇÃO 7: Declaração ── -->
+    <div class="section-title">Declaração</div>
+
+    <div class="field" id="fieldDeclaracao">
+      <div class="checkbox-row">
+        <input type="checkbox" id="declaracao" name="declaracao" />
+        <label for="declaracao">
+          Declaro não ter qualquer conflito de interesses neste pedido de compra.
+          <strong>Esta declaração é imutável após submissão.</strong>
+          <span class="required">*</span> <span class="hint">(obrigatório para pedidos ≥ €2 000)</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Ações -->
+    <div class="actions">
+      <button type="reset">Limpar</button>
+      <button type="submit">Submeter pedido</button>
+    </div>
+  </form>
+</div>
+
+<script>
+  /* ── helpers ── */
+  const $ = id => document.getElementById(id);
+  const show = (el, visible) => {
+    if (typeof el === 'string') el = $(el);
+    if (!el) return;
+    el.classList.toggle('visible', visible);   // for .conditional
+    if (!el.classList.contains('conditional')) {
+      el.style.display = visible ? '' : 'none';
+    }
+  };
+
+  /* ── Natureza → mostrar/ocultar campos ── */
+  document.querySelectorAll('input[name="natureza"]').forEach(r => {
+    r.addEventListener('change', () => {
+      const isMaterial = r.value === 'material';
+      show('fieldAlternativas', isMaterial);
+      $('descHint').style.display = 'flex';
+    });
+  });
+
+  /* ── Admite alternativas ── */
+  document.querySelectorAll('input[name="alternativas"]').forEach(r => {
+    r.addEventListener('change', () => {
+      show('justAlt',  r.value === 'nao');
+      show('infoAlt',  r.value === 'nao_sabe');
+      $('justAltText').required = r.value === 'nao';
+    });
+  });
+
+  /* ── Tipo de compra → local de entrega ── */
+  $('tipCompra').addEventListener('change', e => {
+    const needsLocal = ['obra_paragem', 'contrato'].includes(e.target.value);
+    show('fieldLocal', needsLocal);
+    $('localEntrega').required = needsLocal;
+  });
+
+  /* ── Urgência ── */
+  $('urgencia').addEventListener('change', e => {
+    const urgent = e.target.value === 'urgente';
+    show('justUrgencia', urgent);
+    $('justUrgenciaText').required = urgent;
+  });
+
+  /* ── Prazo incompatível (< 5 dias úteis) ── */
+  $('dataNecessidade').addEventListener('change', e => {
+    const today = new Date();
+    const chosen = new Date(e.target.value);
+    const diff = Math.round((chosen - today) / (1000 * 60 * 60 * 24));
+    show('alertPrazo', diff < 5);
+  });
+
+  /* ── Declaração obrigatória se valor ≥ 2000 ── */
+  $('estimativa').addEventListener('input', e => {
+    const val = parseFloat(e.target.value) || 0;
+    $('declaracao').required = val >= 2000;
+  });
+
+  /* ── Referência alerta (auto-show) ── */
+  // always visible as a soft reminder
+
+  /* ── Sou eu ── */
+  $('btnSouEu').addEventListener('click', () => {
+    // Placeholder — em produção preencheria com o utilizador autenticado
+    $('responsavel').value = 'Utilizador atual';
+  });
+
+  /* ── Lista de ficheiros ── */
+  $('ficheiros').addEventListener('change', e => {
+    const names = Array.from(e.target.files).map(f => {
+      const mb = (f.size / 1024 / 1024).toFixed(1);
+      const flag = f.size > 10 * 1024 * 1024 ? ' → SharePoint' : '';
+      return `• ${f.name} (${mb} MB)${flag}`;
+    });
+    $('fileList').innerHTML = names.join('<br>');
+  });
+
+  /* ── Submit ── */
+  $('purchaseForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!$('purchaseForm').checkValidity()) {
+      $('purchaseForm').reportValidity();
+      return;
+    }
+
+    const formData = new FormData($('purchaseForm'));
+    const dados = Object.fromEntries(formData.entries());
+
+    const btn = $('purchaseForm').querySelector('button[type="submit"]');
+    btn.disabled = true;
+    btn.textContent = 'A submeter…';
+
+    try {
+      const res = await fetch('/api/pedidos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(dados),
+      });
+      if (!res.ok) throw new Error('Erro do servidor');
+      const pedido = await res.json();
+      alert(`Pedido submetido com sucesso!\nID: ${pedido.id}`);
+      $('purchaseForm').reset();
+    } catch (err) {
+      alert('Erro ao submeter o pedido. Tente novamente.');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Submeter pedido';
+    }
+  });
+
+  /* ── Reset ── */
+  $('purchaseForm').addEventListener('reset', () => {
+    // hide all conditionals
+    ['fieldAlternativas','fieldLocal','justAlt','infoAlt','justUrgencia'].forEach(id => {
+      const el = $(id);
+      el.classList.remove('visible');
+      el.style.display = '';
+    });
+    $('fileList').innerHTML = '';
+    $('alertPrazo').style.display = 'none';
+  });
+</script>
+</body>
+</html>

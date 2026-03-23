@@ -1,0 +1,63 @@
+[
+  {
+    "id": "1774216772284",
+    "estado": "SUBMETIDO",
+    "criadoEm": "2026-03-22T21:59:32.285Z",
+    "atualizadoEm": "2026-03-22T21:59:32.285Z",
+    "historico": [
+      {
+        "estado": "SUBMETIDO",
+        "em": "2026-03-22T21:59:32.285Z"
+      }
+    ],
+    "dados": {
+      "tipCompra": "contrato",
+      "natureza": "material",
+      "descTecnica": "nk .kj kj,m hkn.li jklk.j.",
+      "refFabricante": "",
+      "certificacoes": "",
+      "alternativas": "sim",
+      "justAltText": "",
+      "dataNecessidade": "2026-01-01",
+      "localEntrega": "local",
+      "criterio": "preco",
+      "urgencia": "normal",
+      "justUrgenciaText": "",
+      "estimativa": "",
+      "fornecedor": "",
+      "responsavel": "",
+      "ficheiros": {},
+      "declaracao": "on"
+    }
+  },
+  {
+    "id": "1774280135666",
+    "estado": "SUBMETIDO",
+    "criadoEm": "2026-03-23T15:35:35.668Z",
+    "atualizadoEm": "2026-03-23T15:35:35.668Z",
+    "historico": [
+      {
+        "estado": "SUBMETIDO",
+        "em": "2026-03-23T15:35:35.668Z"
+      }
+    ],
+    "dados": {
+      "tipCompra": "obra_paragem",
+      "natureza": "material",
+      "descTecnica": "aassdas",
+      "refFabricante": "asdasd",
+      "certificacoes": "asdasd",
+      "justAltText": "",
+      "dataNecessidade": "2026-03-14",
+      "localEntrega": "asdasd",
+      "criterio": "prazo",
+      "urgencia": "urgente",
+      "justUrgenciaText": "asdasd",
+      "estimativa": "",
+      "fornecedor": "",
+      "responsavel": "",
+      "ficheiros": {},
+      "declaracao": "on"
+    }
+  }
+]
